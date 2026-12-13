@@ -50,19 +50,70 @@ class AeroplanesAPI:
         self.nominatim = NominatimAPI()
         self.opensky = OpenSkyAPI()
 
-    def get_aeroplanes(self, country: str) -> list[Aeroplane]:
-        """Метод для получения данных о самолётах над страной"""
-        nominatim_params = {"country": country, "format": "json", "limit": 1}
-        geo_data = self.nominatim.get_data(nominatim_params)
-        if not geo_data or not geo_data[0].get("boundingbox"):
-            raise ValueError(f"No data found for {country}")
+    def get_country_coordinates(self, country: str) -> dict[str, Any]:
+        if not isinstance(country, str):
+            raise TypeError("Invalid country type")
 
-        bbox = geo_data[0]["boundingbox"]
-        opensky_params = {
-            "lamin": float(bbox[0]),
-            "lamax": float(bbox[1]),
-            "lomin": float(bbox[2]),
-            "lomax": float(bbox[3]),
-        }
-        opensky_data = self.opensky.get_data(opensky_params)
+        if not country.strip():
+            raise ValueError("Invalid country string")
+
+        params = {"country": country.strip(),
+                  "format": "json",
+                  "limit": 1,
+                  }
+        geo_data = self.nominatim.get_data(params)
+
+        if not geo_data or not isinstance(geo_data[0], dict):
+            raise ValueError("No data found for {country}")
+
+        bounding_box = geo_data[0].get("boundingbox")
+
+        if not isinstance(bounding_box, list) or len(bounding_box) != 4:
+            raise ValueError(
+                f"Для страны {country} отсутствует корректный bounding box"
+            )
+        try:
+            coordinates = {
+            "lamin": float(bounding_box[0]),
+            "lamax": float(bounding_box[1]),
+            "lomin": float(bounding_box[2]),
+            "lomax": float(bounding_box[3]),
+            }
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"Invalid bounding box format for {country}") from error
+
+        if (
+            coordinates["lamin"] > coordinates["lamax"]
+            or coordinates["lomin"] > coordinates["lomax"]
+        ):
+            raise ValueError(f"Invalid bounding box format for {country}")
+
+        return coordinates
+
+
+
+
+    def get_aeroplanes_by_coordinates(
+            self,
+            coordinates: dict[str, float],
+    ) -> list[Aeroplane]:
+        required_keys = {"lamin", "lamax", "lomin", "lomax"}
+
+        if not isinstance(coordinates, dict):
+            raise TypeError("Invalid coordinates format")
+
+        if not required_keys.issubset(coordinates):
+            raise ValueError("Invalid coordinates format")
+
+        opensky_data = self.opensky.get_data(coordinates)
+
+        if not isinstance(opensky_data, dict):
+            raise ValueError("Invalid opensky data format")
+
         return Aeroplane.cast_to_object_list(opensky_data)
+
+    def get_aeroplanes(self, country: str) -> list[Aeroplane]:
+
+        coordinates = self.get_country_coordinates(country)
+
+        return self.get_aeroplanes_by_coordinates(coordinates)
