@@ -62,22 +62,32 @@ class Aeroplane:
         aeroplanes: list[Aeroplane] = []
 
         for state in states:
-            if not state[2] or not state[2].strip():
+            # Пропускаем некорректные или неполные записи
+            if not isinstance(state, list) or len(state) <= 11:
                 continue
-            raw_data = state[1]
-            clean_data = raw_data.strip() if raw_data else None
+
+            # Проверяем страну происхождения
+            origin_country = state[2]
+
+            if not isinstance(origin_country, str) or not origin_country.strip():
+                continue
+
+            # Очищаем callsign
+            raw_callsign = state[1]
+            callsign = raw_callsign.strip() if raw_callsign else None
 
             plane = cls(
                 icao24=state[0],
-                callsign=clean_data,
-                origin_country=state[2],
+                callsign=callsign,
+                origin_country=origin_country,
                 baro_altitude=state[7],
                 velocity=state[9],
                 vertical_rate=state[11],
             )
-            aeroplanes.append(plane)
-        return aeroplanes
 
+            aeroplanes.append(plane)
+
+        return aeroplanes
 
     def __post_init__(self) -> None:
         """Валидация"""
