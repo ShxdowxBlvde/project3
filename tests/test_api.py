@@ -32,7 +32,7 @@ def test_nominatim_get_data(mock_get):
         api.base_url,
         params={"country": "Germany"},
         headers=api.headers,
-        timeout=10,
+        timeout=(5, 30),
     )
     mock_response.raise_for_status.assert_called_once()
 
@@ -73,7 +73,7 @@ def test_opensky_get_data(mock_get):
         api.base_url,
         params={"lamin": 50.0},
         headers=api.headers,
-        timeout=10,
+        timeout=(5, 30),
     )
     mock_response.raise_for_status.assert_called_once()
 

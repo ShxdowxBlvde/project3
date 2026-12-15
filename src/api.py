@@ -1,5 +1,5 @@
 from typing import Any
-
+import time
 import requests
 from src.base_api import BaseAPI
 from src.aeroplane import Aeroplane
@@ -15,11 +15,21 @@ class NominatimAPI(BaseAPI):
 
     def get_data(self, params: dict) -> list[dict[str, Any]]:
         """Получает данные о географическом положении"""
-        response = requests.get(
-            self.base_url, params=params, headers=self.headers, timeout=10
-        )
-        self.validate_response(response)
-        return response.json()
+        for attempt in range(3):
+            try:
+                response = requests.get(
+                    self.base_url,
+                    params=params,
+                    headers=self.headers,
+                    timeout=(5, 30)
+                )
+                self.validate_response(response)
+                return response.json()
+            except (requests.Timeout, requests.ConnectionError):
+                if attempt == 2:
+                    raise
+                time.sleep(2 ** (attempt + 1))
+        return []
 
     def validate_response(self, response: requests.Response) -> bool:
         """Проверяет корректномть HTTP запроса"""
@@ -33,12 +43,22 @@ class OpenSkyAPI(BaseAPI):
         headers = {"User-Agent": "test-app/1.0"}
         super().__init__(base_url, headers)
 
-    def get_data(self, params: dict) -> dict[str, Any]:
-        response = requests.get(
-            self.base_url, params=params, headers=self.headers, timeout=10
-        )
-        self.validate_response(response)
-        return response.json()
+    def get_data(self, params: dict[str, Any]) -> dict[str, Any]:
+        for attempt in range(3):
+            try:
+                response = requests.get(
+                    self.base_url,
+                    params=params,
+                    headers=self.headers,
+                    timeout=(5, 30)
+                )
+                self.validate_response(response)
+                return response.json()
+            except (requests.Timeout, requests.ConnectionError):
+                if attempt == 2:
+                    raise
+                time.sleep(2 ** (attempt + 1))
+        return {}
 
     def validate_response(self, response: requests.Response) -> bool:
         response.raise_for_status()
