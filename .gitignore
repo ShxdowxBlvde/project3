@@ -1,13 +1,27 @@
+# IDE
 .idea/
+.vscode/
+
+# Virtual environments
 .venv/
 venv/
+
+# Python cache
 __pycache__/
-111.py
+*.py[cod]
+
+# Pytest
+.pytest_cache/
+
+# Coverage
 .coverage
-/htmlcov
-data/aeroplanes.json
+.coverage.*
+
+# Environment variables
 .env
 .env.*
-
-
 !.env.example
+
+# Project files
+111.py
+data/aeroplanes.json

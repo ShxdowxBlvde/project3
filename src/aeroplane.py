@@ -88,6 +88,7 @@ class Aeroplane:
             aeroplanes.append(plane)
 
         return aeroplanes
+
     def __post_init__(self) -> None:
         """Валидация"""
         # Проверка ICAO24

@@ -1,13 +1,11 @@
 import requests
 import time
-from typing import Any
 
 from psycopg2.extensions import cursor
 
 from src.api import AeroplanesAPI
 from src.aeroplane import Aeroplane
 from src.database import get_connection, initialize_database
-
 
 COUNTRIES = [
     "Germany",
@@ -130,9 +128,7 @@ def populate_database() -> None:
             try:
                 coordinates = api.get_country_coordinates(country)
 
-                aeroplanes = api.get_aeroplanes_by_coordinates(
-                    coordinates
-                )
+                aeroplanes = api.get_aeroplanes_by_coordinates(coordinates)
 
             except (requests.RequestException, ValueError) as error:
                 print(f"Ошибка получения данных для {country}: {error}")
@@ -157,10 +153,7 @@ def populate_database() -> None:
                         country_id,
                     )
 
-            print(
-                f"{country}: сохранено/обновлено "
-                f"{saved_count} записей"
-            )
+            print(f"{country}: сохранено/обновлено " f"{saved_count} записей")
 
         print("\nОбработка стран завершена!")
 

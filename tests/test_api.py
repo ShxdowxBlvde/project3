@@ -1,4 +1,3 @@
-
 import requests
 from unittest.mock import Mock, patch
 
@@ -7,7 +6,6 @@ import pytest
 from src.api import NominatimAPI, OpenSkyAPI, AeroplanesAPI
 from src.aeroplane import Aeroplane
 
-
 # ============================================================
 # NominatimAPI
 # ============================================================
@@ -15,9 +13,7 @@ from src.aeroplane import Aeroplane
 
 @patch("src.api.requests.get")
 def test_nominatim_get_data(mock_get):
-    expected_data = [
-        {"boundingbox": ["50.0", "55.0", "5.0", "10.0"]}
-    ]
+    expected_data = [{"boundingbox": ["50.0", "55.0", "5.0", "10.0"]}]
 
     mock_response = Mock()
     mock_response.json.return_value = expected_data
@@ -40,9 +36,7 @@ def test_nominatim_get_data(mock_get):
 @patch("src.api.requests.get")
 def test_nominatim_http_error(mock_get):
     mock_response = Mock()
-    mock_response.raise_for_status.side_effect = requests.HTTPError(
-        "HTTP error"
-    )
+    mock_response.raise_for_status.side_effect = requests.HTTPError("HTTP error")
     mock_get.return_value = mock_response
 
     api = NominatimAPI()
@@ -81,9 +75,7 @@ def test_opensky_get_data(mock_get):
 @patch("src.api.requests.get")
 def test_opensky_http_error(mock_get):
     mock_response = Mock()
-    mock_response.raise_for_status.side_effect = requests.HTTPError(
-        "HTTP error"
-    )
+    mock_response.raise_for_status.side_effect = requests.HTTPError("HTTP error")
     mock_get.return_value = mock_response
 
     api = OpenSkyAPI()
@@ -135,9 +127,7 @@ def test_get_country_coordinates_strips_country_name():
     api = AeroplanesAPI()
 
     api.nominatim.get_data = Mock(
-        return_value=[
-            {"boundingbox": ["47.2", "55.1", "5.8", "15.0"]}
-        ]
+        return_value=[{"boundingbox": ["47.2", "55.1", "5.8", "15.0"]}]
     )
 
     api.get_country_coordinates(" Germany ")
@@ -162,9 +152,7 @@ def test_get_country_coordinates_with_empty_response():
 def test_get_country_coordinates_without_boundingbox():
     api = AeroplanesAPI()
 
-    api.nominatim.get_data = Mock(
-        return_value=[{"display_name": "Germany"}]
-    )
+    api.nominatim.get_data = Mock(return_value=[{"display_name": "Germany"}])
 
     with pytest.raises(ValueError):
         api.get_country_coordinates("Germany")
@@ -183,9 +171,7 @@ def test_get_country_coordinates_without_boundingbox():
 def test_get_country_coordinates_with_invalid_boundingbox(boundingbox):
     api = AeroplanesAPI()
 
-    api.nominatim.get_data = Mock(
-        return_value=[{"boundingbox": boundingbox}]
-    )
+    api.nominatim.get_data = Mock(return_value=[{"boundingbox": boundingbox}])
 
     with pytest.raises(ValueError):
         api.get_country_coordinates("Germany")
@@ -351,9 +337,7 @@ def test_get_aeroplanes_returns_objects():
         vertical_rate=0.0,
     )
 
-    api.get_aeroplanes_by_coordinates = Mock(
-        return_value=[expected_plane]
-    )
+    api.get_aeroplanes_by_coordinates = Mock(return_value=[expected_plane])
 
     result = api.get_aeroplanes("Germany")
 

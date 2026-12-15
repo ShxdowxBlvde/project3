@@ -1,11 +1,9 @@
-
 import os
 from pathlib import Path
 
 import psycopg2
 from dotenv import load_dotenv
 from psycopg2.extensions import connection
-
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,9 +18,7 @@ def get_connection() -> connection:
     db_password = os.getenv("DB_PASSWORD")
 
     if not all((db_name, db_user, db_password)):
-        raise RuntimeError(
-            "Не заданы DB_NAME, DB_USER или DB_PASSWORD в .env"
-        )
+        raise RuntimeError("Не заданы DB_NAME, DB_USER или DB_PASSWORD в .env")
 
     return psycopg2.connect(
         dbname=db_name,
@@ -39,9 +35,7 @@ def initialize_database() -> None:
     schema_path = BASE_DIR / "database" / "schema.sql"
 
     if not schema_path.exists():
-        raise FileNotFoundError(
-            f"Файл схемы базы данных не найден: {schema_path}"
-        )
+        raise FileNotFoundError(f"Файл схемы базы данных не найден: {schema_path}")
 
     schema = schema_path.read_text(encoding="utf-8")
 

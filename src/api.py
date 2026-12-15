@@ -6,6 +6,8 @@ from src.aeroplane import Aeroplane
 
 
 class NominatimAPI(BaseAPI):
+    """Класс для работы с Nominatim"""
+
     def __init__(self) -> None:
 
         base_url = "https://nominatim.openstreetmap.org/search"
@@ -18,10 +20,7 @@ class NominatimAPI(BaseAPI):
         for attempt in range(3):
             try:
                 response = requests.get(
-                    self.base_url,
-                    params=params,
-                    headers=self.headers,
-                    timeout=(5, 30)
+                    self.base_url, params=params, headers=self.headers, timeout=(5, 30)
                 )
                 self.validate_response(response)
                 return response.json()
@@ -38,6 +37,8 @@ class NominatimAPI(BaseAPI):
 
 
 class OpenSkyAPI(BaseAPI):
+    """Класс для работы с OpenSky"""
+
     def __init__(self) -> None:
         base_url = "https://opensky-network.org/api/states/all"
         headers = {"User-Agent": "test-app/1.0"}
@@ -47,10 +48,7 @@ class OpenSkyAPI(BaseAPI):
         for attempt in range(3):
             try:
                 response = requests.get(
-                    self.base_url,
-                    params=params,
-                    headers=self.headers,
-                    timeout=(5, 30)
+                    self.base_url, params=params, headers=self.headers, timeout=(5, 30)
                 )
                 self.validate_response(response)
                 return response.json()
@@ -66,9 +64,13 @@ class OpenSkyAPI(BaseAPI):
 
 
 class AeroplanesAPI:
+    """Класс для работы с уже полученными данными из nominatim и opensky"""
+
     def __init__(self) -> None:
         self.nominatim = NominatimAPI()
         self.opensky = OpenSkyAPI()
+
+    """Получение координатов страны"""
 
     def get_country_coordinates(self, country: str) -> dict[str, Any]:
         if not isinstance(country, str):
@@ -77,14 +79,15 @@ class AeroplanesAPI:
         if not country.strip():
             raise ValueError("Invalid country string")
 
-        params = {"country": country.strip(),
-                  "format": "json",
-                  "limit": 1,
-                  }
+        params = {
+            "country": country.strip(),
+            "format": "json",
+            "limit": 1,
+        }
         geo_data = self.nominatim.get_data(params)
 
         if not geo_data or not isinstance(geo_data[0], dict):
-            raise ValueError("No data found for {country}")
+            raise ValueError(f"No data found for {country}")
 
         bounding_box = geo_data[0].get("boundingbox")
 
@@ -94,10 +97,10 @@ class AeroplanesAPI:
             )
         try:
             coordinates = {
-            "lamin": float(bounding_box[0]),
-            "lamax": float(bounding_box[1]),
-            "lomin": float(bounding_box[2]),
-            "lomax": float(bounding_box[3]),
+                "lamin": float(bounding_box[0]),
+                "lamax": float(bounding_box[1]),
+                "lomin": float(bounding_box[2]),
+                "lomax": float(bounding_box[3]),
             }
         except (TypeError, ValueError) as error:
             raise ValueError(f"Invalid bounding box format for {country}") from error
@@ -110,12 +113,11 @@ class AeroplanesAPI:
 
         return coordinates
 
-
-
+    """Получение самолетов по координатам"""
 
     def get_aeroplanes_by_coordinates(
-            self,
-            coordinates: dict[str, float],
+        self,
+        coordinates: dict[str, float],
     ) -> list[Aeroplane]:
         required_keys = {"lamin", "lamax", "lomin", "lomax"}
 
@@ -131,6 +133,8 @@ class AeroplanesAPI:
             raise ValueError("Invalid opensky data format")
 
         return Aeroplane.cast_to_object_list(opensky_data)
+
+    """Получение самолетов"""
 
     def get_aeroplanes(self, country: str) -> list[Aeroplane]:
 
